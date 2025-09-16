@@ -93,7 +93,7 @@ bool AP_RangeFinder_NoopLoop::get_reading(float &reading_m)
         if (bufferPtr == NOOPLOOP_FRAME_LENGTH) {
             if (verifyCheckSum(buffer, NOOPLOOP_FRAME_LENGTH)) {
                 // Valid packet
-                int32_t distance_mm = NLink_ParseInt24(frame0->dis);
+                uint32_t distance_mm = (uint32_t) NLink_ParseInt24(frame0->dis);
                 if (distance_mm == 0 || frame0->dis_status == 0) {
                     // invalid reading
                     invalid_count++;
