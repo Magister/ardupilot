@@ -709,6 +709,21 @@ bool AP_Arming_Copter::arm(const AP_Arming::Method method, const bool do_arming_
 
     copter.initial_armed_bearing = ahrs.yaw_sensor;
 
+    // HACK-HACK-HACK
+    Location origin;
+    if (!ahrs.get_origin(origin)) {
+        origin.alt = copter.baro_alt;
+        origin.lat = 50.450001 * 10000000;
+        origin.lng = 30.523333 * 10000000;
+        if (ahrs.set_origin(origin)) {
+            GCS_SEND_TEXT(MAV_SEVERITY_INFO, "Origin set to default");
+        }
+        if (ahrs.set_home(origin)) {
+            ahrs.lock_home();
+            GCS_SEND_TEXT(MAV_SEVERITY_INFO, "Home set to default");
+        }
+    }
+
     if (!ahrs.home_is_set()) {
         // Reset EKF altitude if home hasn't been set yet (we use EKF altitude as substitute for alt above home)
         ahrs.resetHeightDatum();
